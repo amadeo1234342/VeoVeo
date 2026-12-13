@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeoVeo · Prototipo</title>
+<meta name="claude:search" content="Prototipo navegable del podcast VeoVeo en Spotify, en celular y en computadora, y de su perfil de Instagram en celular. Se reproduce el tráiler, se abren los episodios, se ven historias, se deslizan carruseles y se miran reels. Interfaces oscuras con azul eléctrico, como las apps reales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Press+Start+2P&family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Press Start 2P';src:url(fonts/PressStart2P.ttf) format('truetype');font-display:swap}
+:root{--blue:#1D2AF2;--ink:#fff;--bg:#000;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:#000;color:#fff;font:17px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+img,video{display:block}
+.px{font-family:'Press Start 2P',monospace;letter-spacing:.04em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* top nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.72);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.nav .logo{font-family:'Press Start 2P';font-size:13px}
+.nav .logo i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff2a2a;margin-right:10px;vertical-align:1px;animation:blink 1.4s infinite}
+.nav a{color:#c9ccff;text-decoration:none;font-size:15px;margin-left:auto}
+.nav a+a{margin-left:0}
+.nav a:hover{color:#fff}
+@keyframes blink{50%{opacity:.2}}
+
+/* hero */
+.hero{position:relative;min-height:calc(100vh - 60px);display:grid;align-items:center;overflow:hidden;background:#000}
+.hero .bg{position:absolute;inset:0;background:url(media/glitch.jpg) center/cover;opacity:.18;filter:saturate(1.4)}
+.hero .bg2{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(29,42,242,.45),transparent 60%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;padding-top:48px;padding-bottom:48px}
+.hero h1{font:900 clamp(40px,6vw,76px)/1.02 Roboto;letter-spacing:-.03em;margin:18px 0 24px}
+.hero h1 span{background:#fff;color:var(--blue);padding:0 .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero .eyebrow{font-size:12px;color:#8f97ff}
+.hero p{color:#c9ccff;max-width:56ch;margin:0 0 28px}
+.qs{display:flex;flex-direction:column;gap:10px;margin:0 0 32px}
+.qs div{align-self:flex-start;font-weight:700;font-size:clamp(16px,1.6vw,20px);padding:6px 14px;background:var(--blue)}
+.qs div:nth-child(2){background:#fff;color:var(--blue)}
+.cover{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;box-shadow:0 40px 120px rgba(29,42,242,.55)}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover .vf{position:absolute;inset:18px;pointer-events:none}
+.vf b{position:absolute;width:44px;height:44px;border:4px solid #fff}
+.vf b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.vf b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.vf b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.vf b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.cta{display:inline-flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:99px;background:#fff;color:var(--blue);font-weight:700;text-decoration:none}
+.btn.o{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
+
+/* sections */
+section.band{padding:96px 0;position:relative;overflow:hidden}
+.band.blue{background:linear-gradient(180deg,var(--blue) 0%,#0b1290 70%,#04062e 100%)}
+.band.dark{background:#000}
+.band .grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:64px;align-items:center}
+.band.dark .grid{grid-template-columns:auto minmax(0,1fr)}
+.band h2{font:900 clamp(34px,4.4vw,52px)/1.05 Roboto;letter-spacing:-.02em;margin:14px 0 18px}
+.band .lead{color:#dfe1ff;max-width:52ch}
+.tips{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:12px}
+.tips li{display:flex;gap:14px;align-items:flex-start;color:#dfe1ff}
+.tips li b{flex:none;font-family:'Press Start 2P';font-size:10px;color:#fff;background:rgba(255,255,255,.14);padding:8px 9px;border-radius:6px;margin-top:2px}
+.eps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:32px;max-width:560px}
+.eps img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.eps small{display:block;font-size:13px;color:#c9ccff;margin-top:6px}
+
+/* phone */
+.phone{position:absolute;left:0;top:0;transform-origin:0 0;width:390px;height:844px;border-radius:56px;background:#0a0a0a;padding:12px;box-shadow:0 0 0 2px #2a2a2a,0 0 0 9px #111,0 50px 120px rgba(0,0,0,.6);position:relative;flex:none;transform-origin:top center}
+.screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:clip;background:#000;isolation:isolate}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:40}
+.sbar{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 32px 0 40px;font:600 16px -apple-system,'SF Pro Text',system-ui,sans-serif;z-index:30;pointer-events:none}
+.sbar svg{height:12px}
+.phone-wrap{position:relative;width:390px;height:844px;margin:0 auto;flex:none}
+.sp,.ig{overflow:clip}
+
+/* ===== SPOTIFY ===== */
+.sp{font-family:Figtree,'Circular',system-ui,sans-serif;color:#fff;background:#121212;height:100%;position:relative}
+.sp .scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:150px}
+.sp .scroll::-webkit-scrollbar{display:none}
+.sp-head{background:linear-gradient(180deg,#1D2AF2 0%,#1522a8 45%,#121212 100%);padding:58px 16px 16px}
+.sp-top{display:flex;justify-content:space-between;align-items:center;height:40px}
+.sp-cover{width:220px;height:220px;margin:6px auto 22px;border-radius:8px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.sp-cover img{width:100%;height:100%;object-fit:cover}
+.sp h3{font-size:30px;font-weight:800;margin:0;letter-spacing:-.02em}
+.sp .pub{font-size:14px;color:#b3b3b3;font-weight:600;margin-top:2px}
+.sp-ctrl{display:flex;align-items:center;gap:16px;margin-top:14px}
+.sp-follow{height:32px;padding:0 15px;border:1px solid #7c7c7c;border-radius:99px;font-size:13px;font-weight:700}
+.sp-follow.on{border-color:#fff}
+.sp-play{margin-left:auto;width:56px;height:56px;border-radius:50%;background:#1ed760;display:grid;place-items:center;color:#000;transition:transform .15s}
+.sp-play:active{transform:scale(.94)}
+.sp-about{padding:4px 16px 0;font-size:14px;color:#b3b3b3}
+.sp-about p{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sp-about.open p{display:block}
+.sp-about button{color:#fff;font-weight:700;font-size:14px;margin-top:4px}
+.chip{display:inline-block;margin-top:12px;font-size:12px;font-weight:700;background:#2a2a2a;border-radius:99px;padding:6px 12px;color:#fff}
+.sp-sec{font-size:20px;font-weight:800;padding:22px 16px 10px}
+.trailer{margin:0 16px;border-radius:10px;background:linear-gradient(135deg,#2a35ff,#0c1170);padding:14px;display:flex;gap:14px;align-items:center}
+.trailer img{width:64px;height:64px;border-radius:6px;object-fit:cover}
+.trailer .t{font-weight:800;font-size:16px}
+.trailer .s{font-size:13px;color:#dfe1ff}
+.trailer .sp-play{width:44px;height:44px;flex:none}
+.ep{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid #2a2a2a;text-align:left;width:100%}
+.ep img{width:64px;height:64px;border-radius:6px;object-fit:cover;flex:none}
+.ep .t{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.ep .t i{width:7px;height:7px;border-radius:50%;background:#3d91f4;display:inline-block}
+.ep .d{font-size:13px;color:#b3b3b3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.ep .m{font-size:12px;color:#b3b3b3;margin-top:8px;display:flex;align-items:center;gap:12px}
+.ep .m .pc{opacity:.35;cursor:not-allowed;margin-left:auto;width:32px;height:32px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
+.mini{position:absolute;left:8px;right:8px;bottom:88px;height:56px;border-radius:8px;background:#1a2bd0;display:none;align-items:center;gap:10px;padding:0 10px 0 8px;z-index:5;overflow:hidden}
+.mini.show{display:flex}
+.mini img{width:40px;height:40px;border-radius:4px}
+.mini .t{font-size:13px;font-weight:700;line-height:1.2}
+.mini .s{font-size:12px;color:#dfe1ff}
+.mini .pp{margin-left:auto;width:36px;height:36px;display:grid;place-items:center}
+.mini .bar{position:absolute;left:8px;right:8px;bottom:0;height:2px;background:rgba(255,255,255,.3)}
+.mini .bar i{display:block;height:100%;background:#fff;width:0}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:linear-gradient(180deg,rgba(18,18,18,0),#000 40%);display:flex;justify-content:space-around;align-items:flex-start;padding-top:18px;font-size:11px;color:#b3b3b3;z-index:4}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabbar .on{color:#fff}
+.player{position:absolute;inset:0;z-index:20;background:linear-gradient(180deg,#2633ff 0%,#0d1385 50%,#050724 100%);transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);padding:58px 24px 30px;display:flex;flex-direction:column}
+.player.open{transform:none}
+.player .ph{display:flex;align-items:center;justify-content:space-between;font-size:12px;text-align:center}
+.player .ph b{display:block;font-size:13px}
+.player .art{margin:34px 0 30px;aspect-ratio:1;border-radius:8px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.player .art img{width:100%;height:100%;object-fit:cover}
+.player .tt{font-size:22px;font-weight:800}
+.player .ss{color:#c9ccff;font-size:15px}
+.seek{margin-top:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);position:relative;cursor:pointer}
+.seek i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:2px}
+.seek i::after{content:'';position:absolute;right:-6px;top:-4px;width:12px;height:12px;border-radius:50%;background:#fff}
+.times{display:flex;justify-content:space-between;font-size:11px;color:#c9ccff;margin-top:8px}
+.pctl{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:0 4px}
+.pctl .big{width:66px;height:66px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
+.epsheet{position:absolute;inset:0;z-index:15;background:#121212;transform:translateX(100%);transition:transform .3s;overflow-y:auto;scrollbar-width:none}
+.epsheet.open{transform:none}
+.epsheet .hd{background:linear-gradient(180deg,#1D2AF2,#121212);padding:58px 16px 20px}
+.epsheet img.c{width:140px;height:140px;border-radius:8px;object-fit:cover;margin-top:12px}
+.epsheet h4{font-size:24px;font-weight:800;margin:16px 0 4px}
+.epsheet .meta{color:#b3b3b3;font-size:13px}
+.epsheet .body{padding:16px;color:#d6d6d6;font-size:15px}
+.toast{position:absolute;left:16px;right:16px;bottom:154px;background:#fff;color:#000;border-radius:8px;padding:12px 14px;font-size:13px;font-weight:600;z-index:30;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+
+/* ===== INSTAGRAM ===== */
+.ig{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;background:#000;height:100%;position:relative;font-size:14px}
+.ig .scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:50px 0 70px}
+.ig .scroll::-webkit-scrollbar{display:none}
+.ig-top{display:flex;align-items:center;gap:14px;height:44px;padding:0 14px}
+.ig-top .u{font-weight:700;font-size:20px;display:flex;align-items:center;gap:5px}
+.ig-top .r{margin-left:auto;display:flex;gap:20px}
+.ig-prof{display:flex;align-items:center;gap:22px;padding:10px 16px 4px}
+.ring{width:90px;height:90px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);flex:none}
+.ring.seen{background:#3a3a3a}
+.ring img{width:100%;height:100%;border-radius:50%;border:3px solid #000;object-fit:cover}
+.stats{flex:1}
+.stats .n{font-weight:700;font-size:16px;margin-bottom:6px}
+.stats .row{display:flex;justify-content:space-between}
+.stats .row div{text-align:left;font-size:14px;line-height:1.2}
+.stats .row b{display:block;font-size:17px}
+.bio{padding:6px 16px 0;line-height:1.35}
+.bio .cat{color:#a8a8a8}
+.bio a{color:#e0f1ff;font-weight:600;text-decoration:none}
+.bio a.lk{color:#5b8cff}
+.igbtns{display:flex;gap:6px;padding:12px 16px}
+.igbtns button{flex:1;height:34px;border-radius:8px;background:#262626;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.igbtns button.sq{flex:none;width:36px}
+.hl{display:flex;gap:16px;padding:6px 16px 14px}
+.hl button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px}
+.hl .hc{width:66px;height:66px;border-radius:50%;border:1px solid #3a3a3a;padding:3px}
+.hl .hc div{width:100%;height:100%;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font-family:'Press Start 2P';font-size:20px}
+.igtabs{display:flex;border-bottom:1px solid #262626;position:sticky;top:-50px;background:#000;z-index:2}
+.igtabs button{flex:1;height:44px;display:grid;place-items:center;color:#8e8e8e;border-bottom:1px solid transparent;margin-bottom:-1px}
+.igtabs button.on{color:#fff;border-bottom-color:#fff}
+.gridp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.gridp button{position:relative;aspect-ratio:3/4;overflow:hidden;background:#111}
+.gridp img{width:100%;height:100%;object-fit:cover;transition:opacity .2s}
+.gridp button:hover img{opacity:.85}
+.gridp .ic{position:absolute;top:7px;right:7px;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.gridp .vw{position:absolute;left:7px;bottom:6px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;text-shadow:0 0 3px #000}
+.gridp.reels button{aspect-ratio:9/16}
+.ignav{position:absolute;left:0;right:0;bottom:0;height:64px;background:#000;border-top:1px solid #1a1a1a;display:flex;justify-content:space-around;align-items:flex-start;padding-top:12px;z-index:6}
+.ignav img{width:26px;height:26px;border-radius:50%;border:2px solid #fff}
+/* overlay views */
+.ov{position:absolute;inset:0;z-index:20;background:#000;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.ov.open{transform:none}
+.ovh{height:94px;padding:50px 12px 0;display:flex;align-items:center;gap:12px;flex:none;border-bottom:1px solid #1a1a1a}
+.ovh .t{font-weight:700;font-size:16px;flex:1;text-align:center;margin-right:28px;line-height:1.15}
+.ovh .t small{display:block;font-weight:400;color:#a8a8a8;font-size:12px}
+.feed{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:70px}
+.feed::-webkit-scrollbar{display:none}
+.post{margin-bottom:18px}
+.post .ph{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.post .ph img{width:32px;height:32px;border-radius:50%}
+.post .ph b{font-size:14px}
+.post .ph small{display:block;font-size:12px;color:#a8a8a8;font-weight:400}
+.car{position:relative}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;width:100%;scroll-snap-align:center;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.cnt{position:absolute;top:12px;right:12px;background:rgba(18,18,18,.75);border-radius:99px;font-size:12px;font-weight:600;padding:4px 9px;transition:opacity .3s}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.85);color:#000;display:grid;place-items:center;opacity:.9}
+.arr.l{left:8px}.arr.r{right:8px}
+.arr[hidden]{display:none}
+.heart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none}
+.heart.pop{animation:pop .9s ease}
+@keyframes pop{15%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}30%{transform:translate(-50%,-50%) scale(.95)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+.acts{display:flex;align-items:center;gap:16px;padding:10px 12px 6px;position:relative}
+.acts .dots{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.acts .dots i{width:6px;height:6px;border-radius:50%;background:#555;transition:background .2s}
+.acts .dots i.on{background:#3d91f4}
+.acts .sv{margin-left:auto}
+.acts .lk.on svg{fill:#ff3040;stroke:#ff3040}
+.likes{padding:0 12px;font-weight:600}
+.cap{padding:4px 12px 0;line-height:1.4;white-space:pre-line}
+.cap.cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.more{padding:0 12px;color:#a8a8a8}
+.cmts{padding:4px 12px 0;color:#a8a8a8}
+.date{padding:4px 12px 0;color:#a8a8a8;font-size:12px}
+/* reels */
+.reels{position:absolute;inset:0;z-index:25;background:#000;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.reels.open{transform:none}
+.rtrack{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.rtrack::-webkit-scrollbar{display:none}
+.reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000}
+.reel video{width:100%;height:100%;object-fit:cover}
+.reel .shade{position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.75));pointer-events:none}
+.reel .side{position:absolute;right:10px;bottom:110px;display:flex;flex-direction:column;gap:18px;align-items:center;font-size:12px;font-weight:600}
+.reel .side div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.reel .info{position:absolute;left:14px;right:70px;bottom:86px;font-size:14px}
+.reel .info .u{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+.reel .info .u img{width:30px;height:30px;border-radius:50%}
+.reel .info .u span{border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600}
+.reel .info p{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reel .prog{position:absolute;left:0;right:0;bottom:70px;height:2px;background:rgba(255,255,255,.25)}
+.reel .prog i{display:block;height:100%;background:#fff;width:0}
+.reel .mute{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.reel .mute.show{opacity:1}
+.rhead{position:absolute;top:0;left:0;right:0;height:96px;padding:52px 14px 0;display:flex;align-items:center;justify-content:space-between;z-index:3;font-weight:700;font-size:20px;background:linear-gradient(rgba(0,0,0,.5),transparent)}
+/* stories */
+.stories{position:absolute;inset:0;z-index:35;background:#000;opacity:0;transform:scale(.6);transform-origin:20% 20%;pointer-events:none;transition:opacity .25s,transform .3s}
+.stories.open{opacity:1;transform:none;pointer-events:auto}
+.stories img.st{position:absolute;inset:44px 0 64px;width:100%;height:calc(100% - 108px);object-fit:cover;border-radius:10px}
+.sbars{position:absolute;top:52px;left:10px;right:10px;display:flex;gap:4px;z-index:2}
+.sbars i{flex:1;height:2px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden}
+.sbars i b{display:block;height:100%;width:0;background:#fff}
+.shd{position:absolute;top:62px;left:12px;right:12px;display:flex;align-items:center;gap:8px;z-index:2;font-weight:600;font-size:14px}
+.shd img{width:32px;height:32px;border-radius:50%}
+.shd small{color:#ddd;font-weight:400}
+.shd button{margin-left:auto}
+.stap{position:absolute;top:100px;bottom:70px;width:40%;z-index:1}
+.stap.l{left:0}.stap.r{right:0;width:60%}
+.sfoot{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:12px;align-items:center;z-index:2}
+.sfoot div{flex:1;height:44px;border:1px solid rgba(255,255,255,.6);border-radius:99px;display:flex;align-items:center;padding:0 16px;color:#ddd}
+
+.foot{padding:72px 0 90px;background:#000;border-top:1px solid #151515}
+.foot .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.foot h3{font:900 22px/1.1 Roboto;margin:0 0 10px}
+.foot p{color:#aab;margin:0;font-size:15px}
+.foot .k{font-family:'Press Start 2P';font-size:10px;color:#8f97ff;margin-bottom:14px}
+.hint{font-size:13px;color:#c9ccff;margin-top:22px;display:flex;align-items:center;gap:8px}
+
+@media(max-width:900px){
+ .hero .wrap,.band .grid,.band.dark .grid{grid-template-columns:minmax(0,1fr)}
+ .band.dark .grid .txt{order:-1}
+ .foot .wrap{grid-template-columns:minmax(0,1fr)}
+ section.band{padding:64px 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+/* shell */
+body{height:100vh;overflow:hidden;background:#050505}
+.switch{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:6px;background:rgba(30,30,30,.85);backdrop-filter:blur(10px);padding:5px;border-radius:99px;border:1px solid #2a2a2a}
+.switch button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#9a9a9a}
+.switch button.on{background:#fff;color:#000}
+.switch .arc{stroke:#1e1e1e}.switch button.on .arc{stroke:#fff}
+.switch .sep{width:1px;background:#333;margin:6px 4px}
+.switch .dev[hidden],.switch .sep[hidden]{display:none}
+.view{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding-top:60px}
+.view.on{display:flex}
+.view .phone-wrap{margin:0}
+/* desktop spotify */
+.dwrap{position:relative;flex:none}
+.desk{position:absolute;left:0;top:0;transform-origin:0 0;width:1440px;height:900px;background:#000;border-radius:12px;overflow:clip;font-family:Figtree,system-ui,sans-serif;color:#fff;display:flex;flex-direction:column;box-shadow:0 0 0 1px #2a2a2a,0 40px 100px rgba(0,0,0,.7)}
+.dtop{height:64px;display:flex;align-items:center;padding:0 16px;gap:10px;flex:none}
+.dots3{display:flex;gap:8px}.dots3 i{width:12px;height:12px;border-radius:50%}
+.dnav{width:32px;height:32px;border-radius:50%;background:#0f0f0f;display:grid;place-items:center}
+.dcenter{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center}
+.dhome{width:48px;height:48px;border-radius:50%;background:#1f1f1f;display:grid;place-items:center}
+.dsearch{width:470px;height:48px;border-radius:99px;background:#1f1f1f;display:flex;align-items:center;gap:12px;padding:0 16px;color:#b3b3b3;font-size:15px}
+.dright{margin-left:auto;display:flex;align-items:center;gap:18px}
+.dexp{background:#fff;color:#000;font-weight:700;font-size:14px;padding:7px 16px;border-radius:99px}
+.dav{width:32px;height:32px;border-radius:50%;background:#1D2AF2;display:grid;place-items:center;font-weight:700;font-size:14px;box-shadow:0 0 0 6px #1f1f1f}
+.dbody{flex:1;display:flex;gap:8px;padding:0 8px;min-height:0}
+.dlib{width:300px;background:#121212;border-radius:8px;padding:16px 8px;flex:none}
+.dlh{display:flex;justify-content:space-between;align-items:center;padding:0 8px 14px}
+.dplus{background:#1f1f1f;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700}
+.dchips{display:flex;gap:8px;padding:0 8px 12px}
+.dchips span{background:#2a2a2a;border-radius:99px;padding:6px 12px;font-size:13px}
+.dchips span.on{background:#fff;color:#000}
+.dli{display:flex;gap:12px;align-items:center;padding:8px;border-radius:6px}
+.dli.on{background:#2a2a2a}
+.dli img,.dli .lk{width:48px;height:48px;border-radius:6px;object-fit:cover}
+.dli .lk{background:linear-gradient(135deg,#056952,#1ed760);display:grid;place-items:center}
+.dli b{display:block;font-size:15px;font-weight:600}.dli b.g{color:#1ed760}
+.dli small{color:#b3b3b3;font-size:13px}
+.dmain{flex:1;background:#121212;border-radius:8px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#555 transparent;position:relative}
+.dhead{display:flex;align-items:flex-end;gap:24px;padding:84px 28px 26px;background:linear-gradient(180deg,#1D2AF2,#1724c4)}
+.dhead img{width:232px;height:232px;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.5);object-fit:cover}
+.dhead .lbl{font-size:14px;font-weight:600}
+.dhead h1{font-size:96px;font-weight:900;letter-spacing:-.04em;margin:4px 0 14px;line-height:1}
+.dhead h2{font-size:48px;font-weight:900;letter-spacing:-.03em;margin:6px 0 12px;line-height:1.05}
+.pubd{font-size:22px;font-weight:800}
+.dgrad{background:linear-gradient(180deg,#121a6b 0,#121212 260px);padding:24px 28px 60px}
+.dacts{display:flex;align-items:center;gap:26px;margin-bottom:28px}
+.dbig{width:56px;height:56px;border-radius:50%;background:#1ed760;color:#000;display:grid;place-items:center;transition:transform .15s}
+.dbig:hover{transform:scale(1.05)}
+.dcols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px}
+.dlast{background:rgba(255,255,255,.07);border-radius:8px;padding:16px 18px;margin-bottom:22px}
+.dlast small{color:#b3b3b3;font-size:13px}
+.dlast .t{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;margin:4px 0}
+.dlast .t i{width:8px;height:8px;border-radius:50%;background:#3d91f4}
+.dlast p{color:#b3b3b3;font-size:14px;margin:0 0 12px}
+.dlast .m{display:flex;align-items:center;gap:14px;font-size:13px;color:#b3b3b3}
+.gp{opacity:.35;cursor:not-allowed;width:32px;height:32px;border-radius:50%;background:#1ed760;display:grid;place-items:center}
+.dtr{display:flex;align-items:center;gap:16px;border-radius:8px;padding:14px;background:linear-gradient(135deg,#2a35ff,#0c1170)}
+.dtr img{width:72px;height:72px;border-radius:6px}
+.dtr small{font-size:12px;color:#c9ccff}.dtr .t{font-weight:800;font-size:17px}.dtr .s{font-size:13px;color:#dfe1ff}
+.dh2{font-size:24px;font-weight:800;margin:30px 0 8px}
+.dep{display:flex;gap:18px;padding:18px 12px;border-top:1px solid #2a2a2a;border-radius:6px;width:100%;text-align:left}
+.dep:hover{background:#1f1f1f}
+.dep img{width:112px;height:112px;border-radius:8px;object-fit:cover;flex:none}
+.dep .t{font-weight:700;font-size:17px;display:flex;gap:8px;align-items:center}
+.dep .t i{width:8px;height:8px;border-radius:50%;background:#3d91f4}
+.dep .d{color:#b3b3b3;font-size:14px;margin:4px 0 12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dep .m{display:flex;align-items:center;gap:14px;color:#b3b3b3;font-size:13px}
+.dep .m .pc{opacity:.35;cursor:not-allowed;width:32px;height:32px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
+.dabout h2{font-size:24px;font-weight:800;margin:0 0 12px}
+.dabout p{color:#b3b3b3;font-size:15px;margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.dabout.open p{display:block}
+.dabout button{font-weight:700;font-size:14px;margin:8px 0 4px}
+.depv .body{color:#d6d6d6;font-size:16px;max-width:760px;line-height:1.6}
+.dbar{height:80px;flex:none;display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;padding:0 16px}
+.dnow{display:flex;align-items:center;gap:14px}
+.dnow img{width:56px;height:56px;border-radius:6px}
+.dnow b{display:block;font-size:14px}.dnow small{color:#b3b3b3;font-size:12px}
+.dctl .row{display:flex;justify-content:center;align-items:center;gap:22px}
+.spd{font-size:13px;color:#b3b3b3;font-weight:700}
+.pbtn{width:34px;height:34px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
+.pbtn svg{width:16px;height:16px}
+.row2{display:flex;align-items:center;gap:10px;font-size:12px;color:#b3b3b3;margin-top:6px}
+.dseek{flex:1;height:4px;border-radius:2px;background:#4d4d4d;position:relative;cursor:pointer}
+.dseek i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:2px}
+.dseek:hover i{background:#1ed760}
+.dvol{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.dvol .dseek{flex:none;width:110px}
+.dtoast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);background:#3d91f4;color:#fff;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.dtoast.show{opacity:1;transform:translateX(-50%)}
+
+</style>
+</head>
+<body>
+<div class="switch" role="tablist">
+ <button id="swSp" aria-label="Spotify"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path d="M6.5 9.2c3.8-1.1 8-.8 11.2 1.1M7.2 12.3c3.1-.9 6.4-.6 9.1.9M7.8 15.2c2.5-.6 5-.4 7.2.8" class="arc" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></button>
+ <button id="swIg" aria-label="Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></button>
+ <span class="sep"></span>
+ <button class="dev" id="swM" aria-label="Celular"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
+ <button class="dev" id="swD" aria-label="Computadora"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M1 20h22"/></svg></button>
+</div>
+<div class="view" id="vSpM">
+    <div class="phone-wrap"><div class="phone" id="phoneSp"><div class="screen">
+      <div class="island"></div>
+      <div class="sbar"><span>22:27</span><span class="sic"></span></div>
+      <div class="sp">
+        <div class="scroll" id="spScroll">
+          <div class="sp-head">
+            <div class="sp-top"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></div>
+            <div class="sp-cover"><img src="media/cover.jpg" alt=""></div>
+            <h3>Veo Veo</h3>
+            <div class="pub">Spotify Studios</div>
+            <div class="sp-ctrl">
+              <button class="sp-follow" id="follow">Seguir</button>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="#b3b3b3"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+              <button class="sp-play" data-act="toggle" aria-label="Reproducir tráiler"></button>
+            </div>
+          </div>
+          <div class="sp-about" id="about">
+            <p>¿En serio pensás que estás solo? ¿Que nadie te ve? ¿Que nadie sabe nada de vos? Cada vez que uso el celular, navego por internet o simplemente interactúo con una pantalla, dejo un rastro de información que alguien, en algún lugar, está mirando. Quiero que entiendas quién está detrás de esos datos, qué hacen con ellos y hasta qué punto pueden influir en lo que pensás, deseás y decidís. Porque quizás el problema no es que nos estén mirando, sino que ya nos acostumbramos a no preguntarnos quién lo hace.</p>
+            <button id="aboutBtn">…más</button><br><span class="chip">Actualidad</span>
+          </div>
+          <div class="sp-sec">Tráiler</div>
+          <div class="trailer">
+            <img src="media/cover.jpg" alt="">
+            <div style="flex:1"><div class="t">Tráiler · Veo Veo</div><div class="s">Conocé al host · 2 min</div></div>
+            <button class="sp-play" data-act="toggle" aria-label="Reproducir tráiler"></button>
+          </div>
+          <div class="sp-sec">Todos los episodios</div>
+          <div id="epList"></div>
+        </div>
+        <div class="mini" id="mini"><img src="media/cover.jpg" alt=""><div><div class="t">Tráiler · Veo Veo</div><div class="s">Spotify Studios</div></div><button class="pp" data-act="toggle" aria-label="Reproducir o pausar"></button><div class="bar"><i id="miniBar"></i></div></div>
+        <div class="tabbar">
+          <div class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Inicio</div>
+          <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar</div>
+          <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2"><path d="M5 3v18M10 3v18M15 4l5 16"/></svg>Tu biblioteca</div>
+        </div>
+        <div class="epsheet" id="epSheet"></div>
+        <div class="player" id="player">
+          <div class="ph"><button id="closePl" aria-label="Cerrar reproductor"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div>REPRODUCIENDO DESDE<b>Veo Veo</b></div><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
+          <div class="art"><img src="media/cover.jpg" alt=""></div>
+          <div class="tt">Tráiler · Veo Veo</div><div class="ss">Spotify Studios</div>
+          <div class="seek" id="seek"><i id="seekBar"></i></div>
+          <div class="times"><span id="tCur">0:00</span><span id="tDur">-2:06</span></div>
+          <div class="pctl">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 12h3M17 12h3"/></svg>
+            <button data-skip="-15" aria-label="Retroceder 15 segundos"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><text x="12" y="15.5" font-size="7" fill="#fff" stroke="none" text-anchor="middle" font-family="Figtree">15</text></svg></button>
+            <button class="big" data-act="toggle" aria-label="Reproducir o pausar"></button>
+            <button data-skip="15" aria-label="Adelantar 15 segundos"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/><text x="12" y="15.5" font-size="7" fill="#fff" stroke="none" text-anchor="middle" font-family="Figtree">15</text></svg></button>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 4v10M8 10l4 4 4-4M5 20h14"/></svg>
+          </div>
+        </div>
+        <div class="toast" id="spToast"></div>
+      </div>
+    </div></div></div>
+
+</div>
+<div class="view" id="vSpD">
+<div class="dwrap" id="dwrap"><div class="desk" id="desk">
+ <div class="dtop">
+  <div class="dots3"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" style="margin-left:18px"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+  <button class="dnav" id="dBack" aria-label="Atrás"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="dnav" aria-label="Adelante" style="opacity:.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="dcenter">
+   <span class="dhome"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></span>
+   <div class="dsearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>¿Qué querés reproducir?</span></div>
+  </div>
+  <div class="dright"><span class="dexp">Explorar Premium</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/></svg><span class="dav">A</span></div>
+ </div>
+ <div class="dbody">
+  <aside class="dlib">
+   <div class="dlh"><b>Tu biblioteca</b><span class="dplus">+ Crear</span></div>
+   <div class="dchips"><span>Playlists</span><span class="on">Podcasts</span><span>Artistas</span></div>
+   <div class="dli on"><img src="media/cover.jpg" alt=""><div><b class="g">Veo Veo</b><small>Podcast · Spotify Studios</small></div></div>
+   <div class="dli"><div class="lk"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg></div><div><b>Tus episodios</b><small>Episodios guardados y descargados</small></div></div>
+  </aside>
+  <main class="dmain" id="dmain">
+   <div id="dShow">
+    <div class="dhead">
+     <img src="media/cover.jpg" alt="">
+     <div><div class="lbl">Podcast</div><h1>Veo Veo</h1><div class="pubd">Spotify Studios</div></div>
+    </div>
+    <div class="dgrad">
+     <div class="dacts"><button class="dbig" data-act="toggle" aria-label="Reproducir tráiler"></button><button class="sp-follow" id="dFollow">Seguir</button><svg width="28" height="28" viewBox="0 0 24 24" fill="#b3b3b3"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
+     <div class="dcols">
+      <div>
+       <div class="dlast"><small>Último episodio</small><div class="t"><i></i>The Human Show</div><p>Las piezas de mi investigación encajan. La vigilancia conoce nuestros hábitos, la publicidad los convierte en plata y el algoritmo decide qué vemos y qué deseamos. Lo que esconden no está lejos: lo llevamos en el bolsillo, todos los días. Truman encontró la puerta. ¿Y nosotros?</p><div class="m"><button class="gp" disabled aria-label="Reproducir (no disponible)"><svg width="16" height="16" viewBox="0 0 24 24" fill="#000"><path d="M7 4l14 8-14 8z"/></svg></button>4 oct · 49 min</div></div>
+       <div class="dtr"><img src="media/cover.jpg" alt=""><div style="flex:1"><small>Tráiler</small><div class="t">Tráiler · Veo Veo</div><div class="s">Conocé al host · 2 min</div></div><button class="sp-play" data-act="toggle" aria-label="Reproducir tráiler"></button></div>
+       <h2 class="dh2">Todos los episodios</h2>
+       <div id="dEpList"></div>
+      </div>
+      <div class="dabout" id="dAbout"><h2>Acerca de</h2><p>¿En serio pensás que estás solo? ¿Que nadie te ve? ¿Que nadie sabe nada de vos? Cada vez que uso el celular, navego por internet o simplemente interactúo con una pantalla, dejo un rastro de información que alguien, en algún lugar, está mirando. Quiero que entiendas quién está detrás de esos datos, qué hacen con ellos y hasta qué punto pueden influir en lo que pensás, deseás y decidís. Porque quizás el problema no es que nos estén mirando, sino que ya nos acostumbramos a no preguntarnos quién lo hace.</p><button id="dAboutBtn">mostrar más</button><br><span class="chip">Actualidad</span></div>
+     </div>
+    </div>
+   </div>
+   <div id="dEp" hidden></div>
+  </main>
+ </div>
+ <div class="dbar">
+  <div class="dnow"><img src="media/cover.jpg" alt=""><div><b id="dNowT">Tráiler · Veo Veo</b><small>Spotify Studios</small></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div>
+  <div class="dctl">
+   <div class="row"><span class="spd">1x</span><button data-skip="-15" aria-label="Retroceder 15 segundos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button><button class="pbtn" data-act="toggle" aria-label="Reproducir o pausar"></button><button data-skip="15" aria-label="Adelantar 15 segundos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="1.8"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/></svg></button><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b3b3b3" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+   <div class="row2"><span id="dCur">0:00</span><div class="dseek" id="dSeek"><i id="dSeekBar"></i></div><span id="dDur">2:06</span></div>
+  </div>
+  <div class="dvol"><svg width="18" height="18" viewBox="0 0 24 24" fill="#b3b3b3"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8" stroke="#b3b3b3" stroke-width="2" fill="none"/></svg><div class="dseek" id="dVol"><i id="dVolBar" style="width:80%"></i></div></div>
+ </div>
+</div></div>
+
+<div class="dtoast" id="dtoast"></div>
+</div>
+<div class="view" id="vIg">
+    <div class="phone-wrap"><div class="phone" id="phoneIg"><div class="screen">
+      <div class="island"></div>
+      <div class="sbar"><span>22:27</span><span class="sic"></span></div>
+      <div class="ig" id="ig">
+        <div class="scroll" id="igScroll">
+          <div class="ig-top">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>
+            <div class="u">VeoVeo <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#0095f6" d="M12 1l2.6 2.2 3.4-.4.9 3.3 3 1.7-1.3 3.2 1.3 3.2-3 1.7-.9 3.3-3.4-.4L12 23l-2.6-2.2-3.4.4-.9-3.3-3-1.7 1.3-3.2-1.3-3.2 3-1.7.9-3.3 3.4.4z"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#fff" stroke-width="2" fill="none"/></svg></div>
+            <div class="r"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></div>
+          </div>
+          <div class="ig-prof">
+            <button class="ring" id="avatarBtn" aria-label="Ver historias"><img src="media/avatar.jpg" alt="VeoVeo"></button>
+            <div class="stats"><div class="n">VeoVeo</div><div class="row"><div><b>883</b>posts</div><div><b>14,1 mil</b>seguidores</div><div><b>1000</b>seguidos</div></div></div>
+          </div>
+          <div class="bio"><div class="cat">Podcast</div>Te cuento quién realmente está detrás de tu pantalla<br><a class="lk" href="#spotify">open.spotify.com/show/veoveo</a></div>
+          <div class="igbtns"><button id="followIg">Siguiendo <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button><button>Mensaje</button><button class="sq" aria-label="Sugeridos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg></button></div>
+          <div class="hl"><button id="hlBtn"><div class="hc"><div>A</div></div>Archivo</button></div>
+          <div class="igtabs">
+            <button class="on" data-tab="grid" aria-label="Publicaciones"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button>
+            <button data-tab="reels" aria-label="Reels"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 8h18M8 3l3 5M14 3l3 5"/><path d="M10 11.5v5l4.5-2.5z" fill="currentColor"/></svg></button>
+            <button data-tab="rep" aria-label="Reposts"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
+            <button data-tab="tag" aria-label="Etiquetadas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M6 20c1-3 3.5-4 6-4s5 1 6 4"/></svg></button>
+          </div>
+          <div id="gridWrap"></div>
+        </div>
+        <div class="ignav">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z"/></svg>
+          <button id="navReels" aria-label="Reels"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 8h18M8 3l3 5M14 3l3 5"/><path d="M10 11.5v5l4.5-2.5z" fill="#fff"/></svg></button>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 3L2 10l8 3 3 8z"/></svg>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <img src="media/avatar.jpg" alt="">
+        </div>
+
+        <!-- post feed -->
+        <div class="ov" id="feedOv">
+          <div class="ovh"><button id="closeFeed" aria-label="Volver"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t"><small>VEOVEO</small>Publicaciones</div></div>
+          <div class="feed" id="feed"></div>
+        </div>
+
+        <!-- reels -->
+        <div class="reels" id="reelsOv">
+          <div class="rhead"><button id="closeReels" aria-label="Cerrar reels"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button><span>Reels</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></div>
+          <div class="rtrack" id="rtrack"></div>
+        </div>
+
+        <!-- stories -->
+        <div class="stories" id="stories">
+          <div class="sbars" id="sbars"></div>
+          <div class="shd"><img src="media/avatar.jpg" alt=""><span>archivo <small id="sAgo">2 h</small></span><button id="closeSt" aria-label="Cerrar historias"><svg width="26" height="26" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+          <img class="st" id="stImg" src="media/st1.jpg" alt="Historia">
+          <button class="stap l" id="stPrev" aria-label="Historia anterior"></button><button class="stap r" id="stNext" aria-label="Historia siguiente"></button>
+          <div class="sfoot"><div>Enviar mensaje…</div><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 3L2 10l8 3 3 8z"/></svg></div>
+        </div>
+      </div>
+    </div></div></div>
+
+</div>
+<audio id="aud" src="media/trailer.mp3" preload="metadata"></audio>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PLAY='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l14 8-14 8z"/></svg>';
+const PAUSE='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const SIC='<svg viewBox="0 0 70 12" width="70" height="12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3.5a10 10 0 0 1 13 0l-1.6 1.7a7.6 7.6 0 0 0-9.8 0zM33 6.6a5.5 5.5 0 0 1 7 0L36.5 10z"/><rect x="47" y="1" width="20" height="10" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="49" y="3" width="14" height="6" rx="1.5"/><rect x="68" y="4" width="1.6" height="4" rx=".8" fill-opacity=".5"/></svg>';
+$$('.sic').forEach(e=>e.innerHTML=SIC);
+
+/* ---------- scale phones to fit ---------- */
+function fit(){ $$('.phone').forEach(p=>{const w=p.parentElement, avail=Math.min(window.innerHeight-100,880), max=Math.min(document.documentElement.clientWidth-56,420); const s=Math.min(1,avail/844,max/390); p.style.transform=`scale(${s})`; w.style.width=390*s+'px'; w.style.height=844*s+'px';});}
+addEventListener('resize',fit); fit();
+
+/* ---------- SPOTIFY ---------- */
+const EPS=[
+ {t:'The Human Show',n:'Ep. 04',img:'ep4',date:'4 oct',dur:'49 min',d:'Las piezas de mi investigación encajan. La vigilancia conoce nuestros hábitos, la publicidad los convierte en plata y el algoritmo decide qué vemos y qué deseamos. Lo que esconden no está lejos: lo llevamos en el bolsillo, todos los días. Truman encontró la puerta. ¿Y nosotros?',nw:1},
+ {t:'¿Decido o deciden?',n:'Ep. 03',img:'ep3',date:'28 sept',dur:'47 min',d:'Esa notificación que llegó justo cuando ibas a dejar el celular no fue casualidad. Con Eugenia Mitchelstein, investigadora y profesora de la Universidad de San Andrés, desarmo la maquinaria que estudia nuestros hábitos y emociones: recompensas, urgencia, likes y algoritmos que aprenden de vos. ¿Qué pasa cuando todo eso se junta en un mismo lugar?'},
+ {t:'¿Qué cosa?',n:'Ep. 02',img:'ep2',date:'28 sept',dur:'43 min',d:'¿Cuánto vale saber qué te gusta, dónde estás y qué estás por comprar? Para algunos, millones. Con Juan Campos, cofundador de JC Marketing, sigo el rastro de nuestros datos: perfiles que nos segmentan, campañas con influencers, bancos que nos evalúan y organismos que nos rastrean. Si pueden anticiparnos, ¿también pueden manipularnos?'},
+ {t:'¿Qué ves?',n:'Ep. 01',img:'ep1',date:'28 sept',dur:'51 min',d:'Trabajé en una de las tecnológicas más grandes del mundo hasta que vi algo que no debía. Me echaron, y hoy empiezo a contarlo. Beatriz Busaniche, presidenta de Fundación Vía Libre, me ayuda a entender qué saben de nosotros: cookies, cámaras, micrófonos y ubicación. La pregunta ya no es si nos miran, sino para qué.'}
+];
+$('#epList').innerHTML=EPS.map((e,i)=>`<button class="ep" data-ep="${i}"><img src="media/${e.img}.jpg" alt=""><div style="flex:1"><div class="t">${e.nw?'<i></i>':''}${e.t}</div><div class="d">${e.d}</div><div class="m"><span>${e.date} · ${e.dur}</span><span class="pc">${PLAY.replace(/22/g,'14')}</span></div></div></button>`).join('');
+
+const aud=$('#aud'); let toastT;
+function toast(m){const t=$('#spToast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function paint(){const on=!aud.paused;$$('[data-act=toggle]').forEach(b=>b.innerHTML=on?PAUSE:PLAY);}
+paint();
+let started=false;
+async function toggle(fromTrailer){ if(!fromTrailer&&!started)return; started=true; $('#mini').classList.add('show'); try{ if(aud.paused){ stopReels(); await aud.play(); } else aud.pause(); }catch(e){toast('El navegador bloqueó el audio. Tocá play de nuevo.')} paint(); }
+$$('[data-act=toggle]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toggle(!!b.closest('.trailer,.dtr'))}));
+aud.addEventListener('play',paint);aud.addEventListener('pause',paint);aud.addEventListener('ended',paint);
+aud.addEventListener('timeupdate',()=>{const p=aud.duration?aud.currentTime/aud.duration*100:0;$('#seekBar').style.width=p+'%';$('#miniBar').style.width=p+'%';$('#tCur').textContent=fmt(aud.currentTime);$('#tDur').textContent='-'+fmt((aud.duration||126)-aud.currentTime)});
+$('#seek').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if(aud.duration)aud.currentTime=(e.clientX-r.left)/r.width*aud.duration});
+$$('[data-skip]').forEach(b=>b.addEventListener('click',()=>{aud.currentTime=Math.max(0,aud.currentTime+ +b.dataset.skip)}));
+$('#mini').addEventListener('click',()=>$('#player').classList.add('open'));
+$('#closePl').addEventListener('click',()=>$('#player').classList.remove('open'));
+$('#follow').addEventListener('click',e=>{const b=e.currentTarget;b.classList.toggle('on');b.textContent=b.classList.contains('on')?'Siguiendo':'Seguir'});
+$('#aboutBtn').addEventListener('click',e=>{$('#about').classList.toggle('open');e.currentTarget.textContent=$('#about').classList.contains('open')?'mostrar menos':'…más'});
+$$('.ep').forEach(b=>b.addEventListener('click',()=>{const e=EPS[b.dataset.ep];const s=$('#epSheet');
+ s.innerHTML=`<div class="hd"><button id="epBack" aria-label="Volver"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><br><img class="c" src="media/${e.img}.jpg" alt=""><h4>${e.t}</h4><div class="meta">Veo Veo · ${e.n} · ${e.date} · ${e.dur}</div><div class="sp-ctrl"><span class="sp-follow" style="display:inline-flex;align-items:center">+ Guardar</span><button class="sp-play" id="epPlay" disabled style="opacity:.35;cursor:not-allowed" aria-label="Reproducir (no disponible)">${PLAY}</button></div></div><div class="body">${e.d}</div>`;
+ s.classList.add('open');
+ $('#epBack').onclick=()=>s.classList.remove('open');
+}));
+
+/* ---------- INSTAGRAM ---------- */
+const POSTS=[
+ {id:'c1',imgs:['c1_1','c1_2','c1_3'],ar:'4/5',pin:1,likes:726,cm:48,date:'28 de septiembre',
+  cap:'Lo pensaste, lo buscaste y te apareció. ¿Casualidad? 👀\nCada búsqueda, cada clic y cada permiso que aceptás deja un rastro. En «¿Qué ves?», el primer episodio de Veo Veo, seguimos ese rastro.\n¿A vos también te pasó? Contanos en comentarios cuál fue la publicidad más «justa» que te apareció.\n🎧 Link en la bio · #VeoVeoPodcast'},
+ {id:'c2',imgs:['c2_1','c2_2','c2_3'],ar:'1/1',pin:1,likes:1184,cm:93,date:'21 de septiembre',
+  cap:'Trabajé varios años en una de las empresas de tecnología más grandes del mundo. No puedo decir cuál.\nAdentro aprendés a no hacer preguntas. Yo hice una de más, y vi algo que me cambió la forma de mirar la pantalla que tenés en la mano ahora.\nDe a poco lo voy a ir contando acá.'},
+ {id:'c3',imgs:['c3_1','c3_2','c3_3','c3_4','c3_5'],ar:'4/5',likes:2391,cm:157,date:'11 de diciembre',
+  cap:'Cuando trabajaba del otro lado de la pantalla, este caso se comentaba en voz baja. No por lo que pasó, sino porque nadie se sorprendió.\nAhí entendí algo que todavía me cuesta explicar en pocas líneas: no hace falta que hagas nada mal para quedar expuesto. Alcanza con tener el teléfono en el bolsillo.\nEn el podcast lo cuento con más calma. Y te aviso: después de escucharlo vas a mirar tu celular distinto.\n🎧 Veo Veo · link en la bio'}
+];
+const REELS=[
+ {src:'reel1',views:'48,2 mil',likes:'3.104',cm:'212',cap:'Hablaste de unas zapas y a los cinco minutos te aparecieron. ¿El celular te escucha? La respuesta es más incómoda de lo que pensás. 🎧 Link en la bio'},
+ {src:'reel2',views:'61,7 mil',likes:'4.880',cm:'341',cap:'En 2017 se filtró cómo te manipulan los algoritmos. No es magia: es diseño. En Veo Veo te cuento cómo funciona por dentro.'},
+ {src:'reel3',views:'92,4 mil',likes:'7.215',cm:'589',cap:'804.000 cuentas bancarias argentinas en venta. ¿Está la tuya? Lo que no te cuentan de tus datos, en el podcast.'}
+];
+const ICO={
+ car:'<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 3h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM3 7v12a2 2 0 0 0 2 2h12" stroke="#fff" stroke-width="1.6" fill="none"/></svg>',
+ pin:'<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M15 3l6 6-3 1-4 4 1 5-2 1-4-4-5 5-1-1 5-5-4-4 1-2 5 1 4-4z"/></svg>',
+ reel:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 8h18M8 3l3 5M14 3l3 5"/><path d="M10 11.5v5l4.5-2.5z" fill="#fff"/></svg>',
+ play:'<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l14 8-14 8z"/></svg>',
+ heart:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>',
+ cmt:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 12a9 9 0 1 1-3.5-7.1A9 9 0 0 1 21 12zM21 21l-3.5-3.5" stroke-linejoin="round"/></svg>',
+ share:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 3L2 10l8 3 3 8zM10 13l12-10"/></svg>',
+ save:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 3h12v18l-6-5-6 5z"/></svg>',
+ bigheart:'<svg width="96" height="96" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>',
+ dots:'<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+ vol:'<svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none"/></svg>',
+ mute:'<svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="#fff" stroke-width="2"/></svg>'
+};
+const VER='<svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px"><path fill="#0095f6" d="M12 1l2.6 2.2 3.4-.4.9 3.3 3 1.7-1.3 3.2 1.3 3.2-3 1.7-.9 3.3-3.4-.4L12 23l-2.6-2.2-3.4.4-.9-3.3-3-1.7 1.3-3.2-1.3-3.2 3-1.7.9-3.3 3.4.4z"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#fff" stroke-width="2" fill="none"/></svg>';
+
+/* grid: newest first like the profile screenshot */
+function renderGrid(tab){
+ const g=$('#gridWrap');
+ if(tab==='reels'){g.innerHTML=`<div class="gridp reels">${REELS.map((r,i)=>`<button data-reel="${i}"><img src="media/${r.src}_thumb.jpg" alt="Reel ${i+1}"><span class="vw">${ICO.play}${r.views}</span></button>`).join('')}</div>`;}
+ else if(tab==='grid'){g.innerHTML=`<div class="gridp">${POSTS.map((p,i)=>`<button data-post="${i}"><img src="media/${p.imgs[0]}.jpg" alt="Publicación ${i+1}"><span class="ic">${p.pin?ICO.pin:ICO.car}</span></button>`).join('')}${REELS.map((r,i)=>`<button data-reel="${i}"><img src="media/${r.src}_thumb.jpg" alt="Reel ${i+1}"><span class="ic">${ICO.reel}</span><span class="vw">${ICO.play}${r.views}</span></button>`).join('')}</div>`;}
+ else g.innerHTML=`<div style="padding:60px 30px;text-align:center;color:#a8a8a8">Todavía no hay nada acá.</div>`;
+ g.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>openFeed(+b.dataset.post));
+ g.querySelectorAll('[data-reel]').forEach(b=>b.onclick=()=>openReels(+b.dataset.reel));
+}
+$$('.igtabs button').forEach(b=>b.onclick=()=>{$$('.igtabs button').forEach(x=>x.classList.toggle('on',x===b));renderGrid(b.dataset.tab)});
+renderGrid('grid');
+
+/* feed */
+$('#feed').innerHTML=POSTS.map((p,i)=>`
+<article class="post" id="post${i}">
+ <div class="ph"><img src="media/avatar.jpg" alt=""><div style="flex:1"><b>VeoVeo</b> ${VER}<small>Audio original · VeoVeo</small></div>${ICO.dots}</div>
+ <div class="car"><div class="track" data-i="${i}">${p.imgs.map((m,j)=>`<img src="media/${m}.jpg" alt="Slide ${j+1}" style="aspect-ratio:${p.ar}" draggable="false">`).join('')}</div>
+  <span class="cnt">1/${p.imgs.length}</span>
+  <button class="arr l" hidden aria-label="Anterior">‹</button><button class="arr r" aria-label="Siguiente">›</button>
+  <div class="heart">${ICO.bigheart}</div></div>
+ <div class="acts"><button class="lk" aria-label="Me gusta">${ICO.heart}</button><button aria-label="Comentar">${ICO.cmt}</button><button aria-label="Compartir">${ICO.share}</button>
+  <div class="dots">${p.imgs.map((_,j)=>`<i class="${j?'':'on'}"></i>`).join('')}</div><button class="sv" aria-label="Guardar">${ICO.save}</button></div>
+ <div class="likes"><span class="lc">${p.likes.toLocaleString('es-AR')}</span> Me gusta</div>
+ <div class="cap cl"><b>VeoVeo</b> ${p.cap}</div>
+ <button class="more">más</button>
+ <div class="cmts">Ver los ${p.cm} comentarios</div>
+ <div class="date">${p.date}</div>
+</article>`).join('');
+$$('.post').forEach((post,i)=>{
+ const tr=post.querySelector('.track'),n=POSTS[i].imgs.length,cnt=post.querySelector('.cnt'),dots=post.querySelectorAll('.dots i'),l=post.querySelector('.arr.l'),r=post.querySelector('.arr.r');
+ const idx=()=>Math.round(tr.scrollLeft/tr.clientWidth);
+ tr.addEventListener('scroll',()=>{const k=idx();cnt.textContent=`${k+1}/${n}`;dots.forEach((d,j)=>d.classList.toggle('on',j===k));l.hidden=k===0;r.hidden=k===n-1;},{passive:true});
+ const go=d=>tr.scrollTo({left:(idx()+d)*tr.clientWidth,behavior:'smooth'});
+ l.onclick=()=>go(-1);r.onclick=()=>go(1);
+ // drag with mouse
+ let down=false,sx=0,sl=0,moved=false;
+ tr.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=false;sx=e.clientX;sl=tr.scrollLeft;tr.style.scrollSnapType='none';tr.setPointerCapture(e.pointerId)});
+ tr.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>4)moved=true;tr.scrollLeft=sl-dx});
+ tr.addEventListener('pointerup',e=>{if(!down)return;down=false;const dx=e.clientX-sx;let k=Math.round(sl/tr.clientWidth);if(dx<-40)k++;if(dx>40)k--;k=Math.max(0,Math.min(n-1,k));tr.style.scrollSnapType='';tr.scrollTo({left:k*tr.clientWidth,behavior:'smooth'})});
+ const like=post.querySelector('.lk'),lc=post.querySelector('.lc');
+ const setLike=v=>{like.classList.toggle('on',v);lc.textContent=(POSTS[i].likes+(v?1:0)).toLocaleString('es-AR')};
+ like.onclick=()=>setLike(!like.classList.contains('on'));
+ tr.addEventListener('dblclick',()=>{setLike(true);const h=post.querySelector('.heart');h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')});
+ const cap=post.querySelector('.cap'),more=post.querySelector('.more');
+ more.onclick=()=>{cap.classList.toggle('cl');more.textContent=cap.classList.contains('cl')?'más':'menos'};
+ post.querySelector('.sv').onclick=e=>e.currentTarget.querySelector('svg').setAttribute('fill',e.currentTarget.querySelector('svg').getAttribute('fill')==='#fff'?'none':'#fff');
+});
+function openFeed(i){const ov=$('#feedOv');ov.classList.add('open');const f=$('#feed');requestAnimationFrame(()=>{f.scrollTop=$('#post'+i).offsetTop-f.offsetTop})}
+$('#closeFeed').onclick=()=>$('#feedOv').classList.remove('open');
+
+/* reels */
+$('#rtrack').innerHTML=REELS.map((r,i)=>`
+<div class="reel" data-i="${i}">
+ <video src="media/${r.src}.mp4" poster="media/${r.src}_thumb.jpg" playsinline loop preload="none"></video>
+ <div class="shade"></div>
+ <div class="mute">${ICO.vol}</div>
+ <div class="side"><div>${ICO.heart}${r.likes}</div><div>${ICO.cmt}${r.cm}</div><div>${ICO.share}</div><div>${ICO.dots}</div></div>
+ <div class="info"><div class="u"><img src="media/avatar.jpg" alt="">VeoVeo ${VER}<span>Siguiendo</span></div><p>${r.cap}</p></div>
+ <div class="prog"><i></i></div>
+</div>`).join('');
+const vids=$$('.reel video'); let muted=false;
+function stopReels(){vids.forEach(v=>v.pause())}
+function playVisible(){const tr=$('#rtrack');const k=Math.round(tr.scrollTop/tr.clientHeight);vids.forEach((v,j)=>{if(j===k){v.muted=muted;if(v.paused){aud.pause();v.play().catch(()=>{v.muted=true;muted=true;v.play().catch(()=>{})})}}else{v.pause();}})}
+let rt;$('#rtrack').addEventListener('scroll',()=>{clearTimeout(rt);rt=setTimeout(playVisible,120)},{passive:true});
+vids.forEach(v=>{const bar=v.parentElement.querySelector('.prog i');v.addEventListener('timeupdate',()=>{bar.style.width=(v.currentTime/v.duration*100||0)+'%'});
+ v.parentElement.addEventListener('click',e=>{if(e.target.closest('.side,.info'))return;muted=!muted;vids.forEach(x=>x.muted=muted);const m=v.parentElement.querySelector('.mute');m.innerHTML=muted?ICO.mute:ICO.vol;m.classList.add('show');setTimeout(()=>m.classList.remove('show'),700);if(v.paused)v.play().catch(()=>{})})});
+function openReels(i){aud.pause();const ov=$('#reelsOv');ov.classList.add('open');const tr=$('#rtrack');tr.scrollTop=i*tr.clientHeight;
+ const v=vids[i];v.muted=muted;v.play().catch(()=>{v.muted=true;muted=true;v.play().catch(()=>{})});vids.forEach((x,j)=>{if(j!==i)x.pause()});}
+$('#closeReels').onclick=()=>{$('#reelsOv').classList.remove('open');stopReels()};
+$('#navReels').onclick=()=>openReels(0);
+
+/* stories */
+const ST=['st1','st2','st3','st4'],AGO=['3 h','2 h','2 h','1 h'];let si=0,sT=0,sRaf,sLast;const SD=6000;
+$('#sbars').innerHTML=ST.map(()=>'<i><b></b></i>').join('');
+function showStory(k){si=k;sT=0;$('#stImg').src=`media/${ST[k]}.jpg`;$('#sAgo').textContent=AGO[k];$$('#sbars b').forEach((b,j)=>b.style.width=j<k?'100%':'0')}
+function tick(t){if(!sLast)sLast=t;sT+=t-sLast;sLast=t;const b=$$('#sbars b')[si];b.style.width=Math.min(100,sT/SD*100)+'%';if(sT>=SD){if(si<ST.length-1)showStory(si+1);else return closeStories();}sRaf=requestAnimationFrame(tick)}
+function openStories(){aud.pause();stopReels();$('#stories').classList.add('open');showStory(0);sLast=0;cancelAnimationFrame(sRaf);sRaf=requestAnimationFrame(tick)}
+function closeStories(){cancelAnimationFrame(sRaf);$('#stories').classList.remove('open');$('#avatarBtn').classList.add('seen')}
+$('#avatarBtn').onclick=openStories;$('#hlBtn').onclick=openStories;$('#closeSt').onclick=closeStories;
+$('#stNext').onclick=()=>si<ST.length-1?showStory(si+1):closeStories();
+$('#stPrev').onclick=()=>showStory(Math.max(0,si-1));
+let hold=false;$('#stories').addEventListener('pointerdown',()=>{hold=true;cancelAnimationFrame(sRaf)});
+$('#stories').addEventListener('pointerup',()=>{if(hold&&$('#stories').classList.contains('open')){hold=false;sLast=0;sRaf=requestAnimationFrame(tick)}});
+
+$('#followIg').onclick=e=>{const b=e.currentTarget,on=b.dataset.off;b.dataset.off=on?'':'1';b.firstChild.textContent=on?'Siguiendo ':'Seguir ';b.style.background=on?'#262626':'#0095f6'};
+
+addEventListener('keydown',e=>{
+ if($('#stories').classList.contains('open')){if(e.key==='ArrowRight')$('#stNext').click();if(e.key==='ArrowLeft')$('#stPrev').click();if(e.key==='Escape')closeStories();return}
+ if(e.key==='Escape'){$('#feedOv').classList.remove('open');$('#reelsOv').classList.remove('open');stopReels();$('#player').classList.remove('open');$('#epSheet').classList.remove('open')}
+});
+
+/* ---------- SHELL / ROUTING ---------- */
+function fitDesk(){const w=$('#dwrap'),vw=innerWidth-40,vh=innerHeight-90,s=Math.min(1,vw/1440,vh/900);$('#desk').style.transform=`scale(${s})`;w.style.width=1440*s+'px';w.style.height=900*s+'px';}
+addEventListener('resize',fitDesk);fitDesk();
+const VIEWS={'spotify-movil':'vSpM','spotify-pc':'vSpD','instagram':'vIg'};
+function route(){let h=location.hash.slice(1);if(!VIEWS[h])h='spotify-movil';
+ $$('.view').forEach(v=>v.classList.toggle('on',v.id===VIEWS[h]));
+ const sp=h!=='instagram';$('#swSp').classList.toggle('on',sp);$('#swIg').classList.toggle('on',!sp);
+ $$('.switch .dev,.switch .sep').forEach(e=>e.hidden=!sp);
+ $('#swM').classList.toggle('on',h==='spotify-movil');$('#swD').classList.toggle('on',h==='spotify-pc');
+ if(!sp){aud.pause()}else{stopReels()}
+ fit();fitDesk();}
+addEventListener('hashchange',route);
+const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
+$('#swSp').onclick=()=>go(window._lastSp||'spotify-movil');$('#swIg').onclick=()=>go('instagram');
+$('#swM').onclick=()=>{window._lastSp='spotify-movil';go('spotify-movil')};$('#swD').onclick=()=>{window._lastSp='spotify-pc';go('spotify-pc')};
+
+/* ---------- SPOTIFY DESKTOP ---------- */
+let dtT;function dtoast(m){const t=$('#dtoast');t.textContent=m;t.classList.add('show');clearTimeout(dtT);dtT=setTimeout(()=>t.classList.remove('show'),2600)}
+$('#dEpList').innerHTML=EPS.map((e,i)=>`<button class="dep" data-ep-d="${i}"><img src="media/${e.img}.jpg" alt=""><div style="flex:1"><div class="t">${e.nw?'<i></i>':''}${e.t}</div><div class="d">${e.d}</div><div class="m"><span class="pc">${PLAY.replace(/22/g,'14')}</span>${e.date} · ${e.dur}</div></div></button>`).join('');
+function openDEp(i){const e=EPS[i],v=$('#dEp');
+ v.innerHTML=`<div class="dhead"><img src="media/${e.img}.jpg" alt=""><div><div class="lbl">Episodio de podcast</div><h2>${e.t}</h2><div class="pubd" style="font-size:16px">Veo Veo · ${e.n}</div></div></div><div class="dgrad depv"><div style="color:#b3b3b3;font-size:14px;margin-bottom:18px">${e.date} · ${e.dur}</div><div class="dacts"><button class="dbig" id="dEpPlay" disabled style="opacity:.35;cursor:not-allowed;transform:none" aria-label="Reproducir (no disponible)">${PLAY}</button><span class="sp-follow" style="display:inline-flex;align-items:center;height:32px">+ Guardar</span></div><h2 class="dh2" style="margin-top:0">Descripción del episodio</h2><div class="body">${e.d}</div><button class="sp-follow" id="dAll" style="margin-top:28px">Ver todos los episodios</button></div>`;
+ $('#dShow').hidden=true;v.hidden=false;$('#dmain').scrollTop=0;
+ $('#dAll').onclick=dBack;}
+function dBack(){$('#dEp').hidden=true;$('#dShow').hidden=false;$('#dmain').scrollTop=0}
+$$('[data-ep-d]').forEach(b=>b.addEventListener('click',()=>openDEp(+b.dataset.epD)));
+$('#dBack').onclick=dBack;
+$('#dFollow').onclick=e=>{const b=e.currentTarget;b.classList.toggle('on');b.textContent=b.classList.contains('on')?'Siguiendo':'Seguir'};
+$('#dAboutBtn').onclick=e=>{$('#dAbout').classList.toggle('open');e.currentTarget.textContent=$('#dAbout').classList.contains('open')?'mostrar menos':'mostrar más'};
+aud.addEventListener('timeupdate',()=>{const p=aud.duration?aud.currentTime/aud.duration*100:0;$('#dSeekBar').style.width=p+'%';$('#dCur').textContent=fmt(aud.currentTime);$('#dDur').textContent=fmt(aud.duration||126)});
+$('#dSeek').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if(aud.duration)aud.currentTime=(e.clientX-r.left)/r.width*aud.duration});
+$('#dVol').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();const v=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));aud.volume=v;$('#dVolBar').style.width=v*100+'%'});
+$('.spd').onclick=e=>{const r=[1,1.25,1.5,2,0.75];const n=r[(r.indexOf(aud.playbackRate)+1)%r.length];aud.playbackRate=n;e.currentTarget.textContent=n+'x'};
+route();
+
+}
+</script>
+</body>
+</html>
